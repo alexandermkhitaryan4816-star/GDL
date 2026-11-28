@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHList - Geometry Dash Ranking</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131c;color:white;font-family:Arial}
+header{text-align:center;background:#191f2d;padding:25px;border-bottom:3px solid #36d6a0}
+header h1{font-size:42px;color:#36d6a0;margin:0}
+header p{color:#aab4c7}
+nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:18px}
+button{background:#242d40;color:white;border:1px solid #46536d;padding:12px;border-radius:8px}
+button.active,button:hover{background:#36d6a0;color:#10131c}
+main{max-width:850px;margin:auto;padding:20px}
+h2{color:#36d6a0}
+input{width:100%;padding:14px;background:#191f2d;color:white;border:1px solid #46536d;border-radius:8px;margin:12px 0 20px}
+.level{display:flex;align-items:center;gap:14px;background:#191f2d;padding:15px;border-radius:9px;margin-bottom:10px;border-left:4px solid #36d6a0}
+.rank{color:#36d6a0;font-size:21px;font-weight:bold;min-width:42px}
+.info{flex:1}
+.info small{color:#9ba9c0}
+footer{text-align:center;padding:30px;color:#78869d}
+</style>
+</head>
+<body>
+<header>
+<h1>CHList</h1>
+<p>GEOMETRY DASH EXTREME DEMON LIST</p>
+</header>
+
+<nav>
+<button class="active" onclick="showList('Main',this)">Main List</button>
+<button onclick="showList('Extended',this)">Extended</button>
+<button onclick="showList('Legacy',this)">Legacy</button>
+<button onclick="showList('BPL',this)">BPL</button>
+</nav>
+
+<main>
+<h2 id="heading">MAIN LIST — TOP 50</h2>
+<input id="search" placeholder="Search levels or players..." oninput="render()">
+<div id="levels"></div>
+</main>
+
+<footer>CHList © 2026 | Created by CH3333</footer>
+
+<script>
+const lists = {
+Main: [
+["Grief","Doggie"],
+["Atemis 13","Zoink"],
+["Society","Wpopoff"],
+["Amethist","Wpopoff"],
+["Thinking Space II","Zoink"],
+["Flamefall","Cuatrasientos"],
+["Og Sary Never Clear","Arno"],
+["Sary Never Clear (old)","Glowgmd"],
+["Kocmos Unlished (Nerfed)","arshadow"],
+["Green Bullet","nickname"],
+["Buffed Tidal Wave","Wpopoff"],
+["Tidal Wave","Zoink"],
+["Blindscapes","Benbot"],
+["Antarctic Lights","Anixty"],
+["Silent Silhouete","Rose"],
+["Orbit","Zoink"],
+["Nullscapes","Zoink"],
+["Lespowal","Bacon"],
+["Labyrinth","GGonop"],
+["Boobawamba", "EastShark1"],
+["Sakupen Circles (Unnerfed)", "Ad3usgmd"],
+["Orochi (Old)", "Septagon7"],
+["Quantise Processing", "Zoink"],
+],
+
+Extended: [
+["Ultra Paracosm", "Wity"],
+["Subsuming Vortex","Cursed"],
+["Penumbrall","W3rty"],
+["Every End","Hqmy"],
+["COCNITOHAZARD","Whizkid05"],
+["ZOINK NEVER CLEAR (2P)","7Wolf and ZyntaxX7"],
+["KILLSTEALLER","Kloone"],
+["Tremor","VoltrixAce"],
+["Andromeda","Taiago"],
+["Anathema","Whizkid05"],
+["Sakupen Circles (Exen)","Ad3usgmd"],
+["Sanguige","Spookkd"],
+["Slaugterhouse start","Edwarduk"],
+["Roses and flovers","Wpopoff"],
+["Silent Clubstep","Paqoe"],
+["Aquamarine","Seels"],
+["Forest of Spikes","TIAGC"],
+["Final Destination","Telepracity"],
+["Ilusion of hell","OverGD"],
+["Azure Flare","Diamond"],
+["Bonfire","vvay"],
+["Avernus","Zoink"],
+["Ashley Wave Trails","Zoink"],
+["Menace","Whizkid05"],
+["Defeated Circles","Zoink"]
+],
+
+Legacy: [
+["Herr machine","BONN GD"],
+["Spectre","PpersonHuman"],
+["Tunnel of Despair","Zoink"],
+["Silentmen adventures","Nickname"],
+["Subconsious","Apu"],
+["Acheron","Zoink"],
+["Abyss of Darkness","Cursed"],
+["Abyss of Darkness (old)","Dils thik"],
+["Kyouki","Demisho"],
+["Fierwork (UNF)","Openix"],
+["SWI Sliphinup","HSW"],
+["Based After Based","DaimondSplash"],
+["Wocky Circles","Rose"],
+["Silent RealistiK 22","Apu"],
+["Subsumeral Point","PoCle"],
+["The Lightning Rod","Lavatrex"],
+["UNF Zodiac","Nebnnoob"],
+["Deimos","Doogie"],
+["Silent Poltergrist","Whizkid05"],
+["Slaugterhouse","Doogie"]
+],
+
+BPL: [
+["Zoink","Player"],
+["Wpopoff","Player"],
+["Trick","Player"],
+["dovvin","Player"],
+["Netermind","Player"],
+["zLevii","Player"],
+["A6","Player"],
+["SerVax","Player"],
+["w3rty","Player"],
+["Bacon","Player"]
+]
+};
+
+let current="Main";
+
+function showList(name,button){
+current=name;
+document.getElementById("heading").textContent={
+Main:"MAIN LIST — TOP 50",
+Extended:"EXTENDED LIST — #26–50",
+Legacy:"LEGACY LIST",
+BPL:"BEST PLAYERS LIST"
+}[name];
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+document.getElementById("search").value="";
+render();
+}
+
+function render(){
+const query=document.getElementById("search").value.toLowerCase();
+const container=document.getElementById("levels");
+container.innerHTML="";
+lists[current].forEach((item,index)=>{
+if(!(item[0]+" "+item[1]).toLowerCase().includes(query))return;
+const card=document.createElement("div");
+card.className="level";
+const rank=document.createElement("div");
+rank.className="rank";
+rank.textContent=current==="Extended"?"#"+(index+27):
+current==="Main"?"#"+(index+1):
+current==="Legacy"?"L"+(index+1):"#"+(index+1);
+const info=document.createElement("div");
+info.className="info";
+const title=document.createElement("strong");
+title.textContent=item[0];
+const details=document.createElement("small");
+details.textContent=current==="BPL"?"BPL Player":
+(item[1]?"Verified by: "+item[1]:"Awaiting entry");
+info.append(title,document.createElement("br"),details);
+card.append(rank,info);
+container.append(card);
+});
+if(!container.children.length)container.textContent="No results found.";
+}
+render();
+</script>
+</body>
+</html>
